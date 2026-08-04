@@ -1,0 +1,726 @@
+/**
+ * Front-end post form.
+ *
+ * Palette and type are taken from the site itself rather than invented: navy
+ * #1E2A44 and coral #EA6F66 are the colours used across the home page sections and
+ * the blog cards, Jost is the body face and Playfair Display the display face.
+ *
+ * Every selector is prefixed .eja-pf- because this renders inside the Astra page
+ * template, not a bare document - unprefixed classes like .field or .toolbar would
+ * collide with the theme. The site's Additional CSS also carries a blanket
+ * `p { margin-bottom:0 !important }`, so spacing here comes from margins on
+ * containers rather than paragraphs.
+ */
+
+.eja-pf-page {
+	--eja-pf-navy: #1E2A44;
+	--eja-pf-ink: #1E2A44;
+	--eja-pf-ink-soft: #66708A;
+	--eja-pf-line: #E3E6EF;
+	--eja-pf-coral: #EA6F66;
+	--eja-pf-coral-dark: #D65D54;
+	--eja-pf-coral-soft: #FDEDEB;
+	--eja-pf-paper: #F8F9FC;
+	--eja-pf-white: #FFFFFF;
+	--eja-pf-error: #B3432B;
+	--eja-pf-radius: 14px;
+
+	width: 100%;
+	max-width: 1040px;
+	min-width: 0;
+	flex: 1 1 1040px;
+	margin: 0 auto;
+	padding: 64px 24px 64px;
+	color: var(--eja-pf-ink);
+	font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Astra's content container is flex-based. Give both states the same definite
+   width so the short loading placeholder cannot make the workspace shrink before
+   the wider post cards arrive. */
+.eja-pf-library,
+#ejaPostEditor,
+.eja-pf-post-list,
+.eja-pf-loading {
+	width: 100%;
+	min-width: 0;
+}
+
+.eja-pf-page *,
+.eja-pf-page *::before,
+.eja-pf-page *::after {
+	box-sizing: border-box;
+}
+
+[hidden] { display: none !important; }
+
+.eja-pf-tabs { display:flex; gap:6px; margin-bottom:26px; padding:5px; width:max-content; background:#EEF1F6; border-radius:10px; }
+.eja-pf-tab { padding:10px 18px; border:0; border-radius:7px; background:transparent; color:var(--eja-pf-ink-soft); font:600 14px 'Jost',sans-serif; cursor:pointer; }
+.eja-pf-page .eja-pf-tab-active, .eja-pf-page .eja-pf-tab-active:hover { background:#fff; color:var(--eja-pf-navy); box-shadow:0 2px 8px rgba(30,42,68,.08); }
+.eja-pf-library-header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.eja-pf-library-header h1 { margin-bottom:0; }
+.eja-pf-new-btn { padding:12px 20px; border:1px solid var(--eja-pf-navy); border-radius:8px; background:var(--eja-pf-navy); color:#fff; font:500 14px 'Jost',sans-serif; cursor:pointer; }
+.eja-pf-page .eja-pf-new-btn:hover { background:var(--eja-pf-coral); border-color:var(--eja-pf-coral); color:#fff; }
+.eja-pf-library-tools { display:grid; grid-template-columns:1fr 180px; gap:12px; margin-bottom:16px; }
+.eja-pf-library-tools input, .eja-pf-library-tools select { min-height:46px; padding:10px 14px; border:1px solid var(--eja-pf-line); border-radius:8px; background:#fff; color:var(--eja-pf-ink); font:14px 'Jost',sans-serif; }
+.eja-pf-post-list { display:grid; gap:12px; }
+.eja-pf-post-card { display:grid; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:18px; padding:16px; background:#fff; border:1px solid var(--eja-pf-line); border-radius:12px; box-shadow:0 5px 18px rgba(30,42,68,.04); }
+.eja-pf-post-card > img, .eja-pf-post-placeholder { width:92px; height:72px; border-radius:8px; object-fit:cover; }
+.eja-pf-post-placeholder { display:grid; place-items:center; background:var(--eja-pf-paper); color:var(--eja-pf-ink-soft); font-size:24px; }
+.eja-pf-post-info { min-width:0; }
+.eja-pf-post-info h2 { margin:5px 0 3px; overflow:hidden; color:var(--eja-pf-navy); font:600 18px/1.25 'Jost',sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+.eja-pf-post-info p { margin:0; overflow:hidden; color:var(--eja-pf-ink-soft); font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.eja-pf-post-meta { display:flex; align-items:center; gap:10px; color:var(--eja-pf-ink-soft); font-size:11px; }
+.eja-pf-status { padding:3px 8px; border-radius:999px; background:#EEF1F6; font-weight:600; text-transform:capitalize; }
+.eja-pf-status-publish { background:#E8F6EC; color:#287A42; }
+.eja-pf-status-draft { background:#FFF2E5; color:#A65A14; }
+.eja-pf-post-actions { display:flex; align-items:center; gap:7px; }
+.eja-pf-post-actions button, .eja-pf-post-actions a { padding:8px 11px; border:1px solid var(--eja-pf-line); border-radius:7px; background:#fff; color:var(--eja-pf-navy); font:500 13px 'Jost',sans-serif; text-decoration:none; cursor:pointer; }
+.eja-pf-page .eja-pf-post-actions button:hover, .eja-pf-post-actions a:hover { border-color:var(--eja-pf-coral); color:var(--eja-pf-coral-dark); }
+.eja-pf-page .eja-pf-post-actions .eja-pf-delete:hover { background:var(--eja-pf-coral-soft); }
+.eja-pf-post-actions .eja-pf-action-loading { display:inline-flex; align-items:center; gap:7px; min-width:88px; background:var(--eja-pf-paper); color:var(--eja-pf-ink-soft); cursor:wait; }
+.eja-pf-action-spinner { width:14px; height:14px; border:2px solid #CCD2DF; border-top-color:var(--eja-pf-coral); border-radius:50%; animation:eja-pf-spin .7s linear infinite; }
+.eja-pf-empty-posts, .eja-pf-loading { display:flex; flex-direction:column; gap:5px; padding:52px 20px; border:1px dashed var(--eja-pf-line); border-radius:12px; color:var(--eja-pf-ink-soft); text-align:center; }
+
+body.eja-pf-modal-open { overflow:hidden; }
+.eja-pf-confirm { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:20px; font-family:'Jost','Helvetica Neue',Arial,sans-serif; }
+.eja-pf-confirm-backdrop { position:absolute; inset:0; background:rgba(20,29,49,.62); backdrop-filter:blur(2px); }
+.eja-pf-confirm-dialog { position:relative; width:100%; max-width:430px; padding:30px; background:#fff; border-radius:14px; box-shadow:0 24px 70px rgba(20,29,49,.3); text-align:center; }
+.eja-pf-confirm-icon { display:grid; place-items:center; width:48px; height:48px; margin:0 auto 16px; border-radius:50%; background:#FDEDEB; color:#D65D54; font-size:25px; font-weight:600; }
+.eja-pf-confirm-dialog h2 { margin:0 0 9px; color:#1E2A44; font-family:'Playfair Display',Georgia,serif; font-size:24px; }
+.eja-pf-confirm-dialog p { margin:0; color:#66708A; font-size:14px; line-height:1.6; }
+.eja-pf-confirm-actions { display:flex; justify-content:center; gap:10px; margin-top:24px; }
+.eja-pf-confirm-actions button { min-width:128px; padding:12px 17px; border-radius:8px; font:500 14px 'Jost',sans-serif; cursor:pointer; }
+.eja-pf-confirm-cancel { background:#fff; border:1px solid #E3E6EF; color:#1E2A44; }
+.eja-pf-confirm-delete { display:inline-flex; align-items:center; justify-content:center; gap:9px; background:#D65D54; border:1px solid #D65D54; color:#fff; }
+.eja-pf-confirm .eja-pf-confirm-cancel:hover,
+.eja-pf-confirm .eja-pf-confirm-cancel:focus { background:#F8F9FC !important; border-color:#1E2A44 !important; color:#1E2A44 !important; box-shadow:none; }
+.eja-pf-confirm .eja-pf-confirm-delete:hover,
+.eja-pf-confirm .eja-pf-confirm-delete:focus { background:#B94B43 !important; border-color:#B94B43 !important; color:#fff !important; box-shadow:none; }
+.eja-pf-confirm-delete:disabled { cursor:wait; opacity:.8; }
+.eja-pf-delete-spinner { display:none; width:16px; height:16px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:eja-pf-spin .7s linear infinite; }
+.eja-pf-is-deleting .eja-pf-delete-spinner { display:block; }
+.eja-pf-is-deleting [data-eja-delete-cancel] { opacity:.5; pointer-events:none; }
+@keyframes eja-pf-spin { to { transform:rotate(360deg); } }
+
+/* --- Astra's global button colour ------------------------------------------
+   Astra prints `button:focus, button:hover { background-color: <theme blue>;
+   color:#fff }` as a bare element selector (inc/class-astra-dynamic-css.php).
+   Anything here that does not restate its own background therefore flashes theme
+   blue on hover - the category pills, the Visual/Code tabs, Add Media and every
+   TinyMCE toolbar button. This neutralises it; the components below win on
+   specificity by carrying the .eja-pf-page prefix. */
+.eja-pf-page button:hover,
+.eja-pf-page button:focus,
+.eja-pf-page button:active {
+	background-color: transparent;
+	color: inherit;
+	box-shadow: none;
+}
+
+/* TinyMCE nests a <button> inside each .mce-btn, so both need pinning. */
+.eja-pf-page .mce-btn button:hover,
+.eja-pf-page .mce-btn button:focus,
+.eja-pf-page .mce-btn:hover button,
+.eja-pf-page .mce-btn.mce-active button {
+	background: transparent;
+	color: inherit;
+}
+
+.eja-pf-page .mce-btn:hover,
+.eja-pf-page .mce-btn.mce-active {
+	background: var(--eja-pf-white);
+	border-color: var(--eja-pf-line);
+}
+
+.eja-pf-page .mce-btn:hover .mce-ico,
+.eja-pf-page .mce-btn.mce-active .mce-ico {
+	color: var(--eja-pf-coral);
+}
+
+/* --- Header --- */
+.eja-pf-header {
+	margin-bottom: 22px;
+}
+
+.eja-pf-eyebrow {
+	margin-bottom: 10px;
+	color: var(--eja-pf-coral);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.eja-pf-page h1 {
+	margin: 0 0 10px;
+	color: var(--eja-pf-navy);
+	font-family: 'Playfair Display', Georgia, serif;
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.15;
+}
+
+.eja-pf-subtext {
+	max-width: 54ch;
+	color: var(--eja-pf-ink-soft);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+/* --- Signed-out state --- */
+.eja-pf-locked {
+	padding: 56px 36px;
+	background: var(--eja-pf-white);
+	border: 1px solid var(--eja-pf-line);
+	border-radius: var(--eja-pf-radius);
+	box-shadow: 0 10px 30px rgba(30, 42, 68, .06);
+	text-align: center;
+}
+
+.eja-pf-locked p {
+	margin: 0 0 24px;
+	color: var(--eja-pf-ink-soft);
+	font-size: 15px;
+}
+
+.eja-pf-btn-primary {
+	display: inline-block;
+	padding: 14px 30px;
+	background: var(--eja-pf-navy);
+	border-radius: 8px;
+	color: var(--eja-pf-white);
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.eja-pf-page .eja-pf-btn-primary:hover {
+	background: var(--eja-pf-coral);
+	color: var(--eja-pf-white);
+}
+
+/* --- Form shell --- */
+.eja-pf-page form {
+	padding: 28px 34px;
+	background: var(--eja-pf-white);
+	border: 1px solid var(--eja-pf-line);
+	border-radius: var(--eja-pf-radius);
+	box-shadow: 0 10px 30px rgba(30, 42, 68, .06);
+}
+
+.eja-pf-field {
+	margin-bottom: 20px;
+}
+
+.eja-pf-field:last-of-type {
+	margin-bottom: 0;
+}
+
+/* Featured image and category share a row so the form fits on one screen.
+   align-items: start stops the category column being stretched to whatever height
+   the image column happens to be - it sizes to its own content instead. */
+.eja-pf-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: start;
+	gap: 28px;
+	margin-bottom: 20px;
+}
+
+.eja-pf-row > .eja-pf-field {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 0;
+}
+
+/* The empty column still needs a floor, or the dropzone would collapse to the height
+   of its own text and stop looking like a drop target. */
+.eja-pf-row > .eja-pf-field:first-child {
+	min-height: 210px;
+}
+
+/* Follows the pills directly. This used to be margin-top: auto, pushing it to the
+   foot of a stretched column - which left an obvious gap under the pills once an
+   image made the other column taller. */
+.eja-pf-row .eja-pf-add-category-row {
+	margin-top: 0;
+}
+
+@media (max-width: 880px) {
+	.eja-pf-row {
+		grid-template-columns: 1fr;
+		gap: 26px;
+	}
+}
+
+.eja-pf-page label {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	margin-bottom: 6px;
+	color: var(--eja-pf-navy);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.eja-pf-required-mark {
+	color: var(--eja-pf-coral);
+	font-size: 14px;
+}
+
+.eja-pf-optional {
+	color: var(--eja-pf-ink-soft);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.eja-pf-help {
+	margin: 4px 0 10px;
+	color: var(--eja-pf-ink-soft);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.eja-pf-page input[type="text"] {
+	width: 100%;
+	padding: 13px 15px;
+	background: var(--eja-pf-paper);
+	border: 1px solid var(--eja-pf-line);
+	border-radius: 8px;
+	color: var(--eja-pf-ink);
+	font-family: inherit;
+	font-size: 16px;
+	transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.eja-pf-page input[type="text"]:focus {
+	outline: none;
+	background: var(--eja-pf-white);
+	border-color: var(--eja-pf-coral);
+	box-shadow: 0 0 0 3px rgba(234, 111, 102, .15);
+}
+
+.eja-pf-page .eja-pf-invalid,
+.eja-pf-page .eja-pf-invalid:focus {
+	border-color: var(--eja-pf-error) !important;
+	box-shadow: 0 0 0 3px rgba(179, 67, 43, .12);
+}
+
+.eja-pf-error {
+	display: none;
+	margin-top: 6px;
+	color: var(--eja-pf-error);
+	font-size: 13px;
+}
+
+.eja-pf-error.eja-pf-show {
+	display: block;
+}
+
+/* --- WordPress classic editor ---
+   wp_editor prints its own wp-admin markup; these rules restyle the frame only, so
+   it sits inside the card instead of looking like a transplanted metabox. */
+.eja-pf-page .wp-editor-container {
+	border: 1px solid var(--eja-pf-line);
+	border-radius: 8px;
+	overflow: hidden;
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.eja-pf-page .wp-editor-tools {
+	padding: 8px 8px 0;
+	background: var(--eja-pf-paper);
+	border-bottom: 1px solid var(--eja-pf-line);
+}
+
+/* The Visual/Code switcher is turned off in the template (quicktags => false), so
+   the tab container only ever renders empty - collapse it rather than leave a gap. */
+.eja-pf-page .wp-editor-tabs {
+	display: none;
+}
+
+.eja-pf-page .wp-media-buttons .button {
+	background: var(--eja-pf-white);
+	border-color: var(--eja-pf-line);
+	border-radius: 6px;
+	color: var(--eja-pf-navy);
+	font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.eja-pf-page .wp-media-buttons .button:hover {
+	border-color: var(--eja-pf-coral);
+	color: var(--eja-pf-coral);
+}
+
+.eja-pf-page .mce-panel,
+.eja-pf-page .mce-toolbar-grp {
+	background: var(--eja-pf-paper) !important;
+	border-color: var(--eja-pf-line) !important;
+}
+
+.eja-pf-page .wp-editor-area {
+	padding: 14px;
+	background: var(--eja-pf-paper);
+	border: none;
+	color: var(--eja-pf-ink);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+/* The container carries the invalid ring, since the field itself is an iframe. */
+.eja-pf-page .wp-editor-container.eja-pf-invalid {
+	border-color: var(--eja-pf-error) !important;
+	box-shadow: 0 0 0 3px rgba(179, 67, 43, .12);
+}
+
+/* --- Live counter --- */
+.eja-pf-meta-row {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 8px;
+}
+
+.eja-pf-counter {
+	color: var(--eja-pf-ink-soft);
+	font-size: 12px;
+	letter-spacing: .02em;
+}
+
+/* --- Featured image --- */
+.eja-pf-dropzone {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: var(--eja-pf-paper);
+	border: 2px dashed var(--eja-pf-line);
+	border-radius: 10px;
+	text-align: center;
+	cursor: pointer;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+.eja-pf-dropzone:hover,
+.eja-pf-dropzone:focus,
+.eja-pf-dropzone.eja-pf-dragover {
+	outline: none;
+	background: var(--eja-pf-coral-soft);
+	border-color: var(--eja-pf-coral);
+}
+
+.eja-pf-dropzone-icon {
+	margin-bottom: 8px;
+	font-size: 26px;
+}
+
+.eja-pf-dropzone-text {
+	color: var(--eja-pf-ink-soft);
+	font-size: 14px;
+}
+
+.eja-pf-dropzone-text strong {
+	color: var(--eja-pf-coral);
+}
+
+#ejaFeaturedInput {
+	display: none;
+}
+
+.eja-pf-preview-wrap {
+	display: none;
+	position: relative;
+	margin-top: 12px;
+}
+
+/* The preview replaces the dropzone rather than stacking under it, so it takes the
+   space the dropzone had: the column keeps roughly the height it started with and a
+   tall portrait upload cannot push the editor down the page. */
+/* A fixed height, not a max-height: the column no longer stretches to a definite
+   height, so a percentage height on the image would resolve to auto and a tall
+   portrait would spill straight out of the box. overflow: hidden also keeps the
+   crop inside the rounded corners. */
+.eja-pf-preview-wrap.eja-pf-show {
+	display: block;
+	height: 210px;
+	margin-top: 0;
+	overflow: hidden;
+	border-radius: 10px;
+}
+
+.eja-pf-preview-wrap img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	/* Crops to fill rather than letterboxing, so any aspect ratio looks deliberate. */
+	object-fit: cover;
+}
+
+.eja-pf-remove-image {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	padding: 7px 13px;
+	background: rgba(30, 42, 68, .82);
+	border: none;
+	border-radius: 6px;
+	color: #FFFFFF;
+	font-family: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.eja-pf-page .eja-pf-remove-image:hover {
+	background: var(--eja-pf-coral);
+}
+
+/* --- Categories --- */
+.eja-pf-category-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.eja-pf-category-pill {
+	padding: 8px 16px;
+	background: var(--eja-pf-white);
+	border: 1px solid var(--eja-pf-line);
+	border-radius: 999px;
+	color: var(--eja-pf-ink);
+	font-family: inherit;
+	font-size: 14px;
+	cursor: pointer;
+	user-select: none;
+	transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.eja-pf-page .eja-pf-category-pill:hover {
+	/* Restated because the Astra reset above would otherwise leave it transparent. */
+	background: var(--eja-pf-coral-soft);
+	border-color: var(--eja-pf-coral);
+	color: var(--eja-pf-coral-dark);
+}
+
+.eja-pf-page .eja-pf-category-pill.eja-pf-selected {
+	background: var(--eja-pf-coral);
+	border-color: var(--eja-pf-coral);
+	color: var(--eja-pf-white);
+}
+
+.eja-pf-category-empty {
+	display: none;
+	margin-bottom: 14px;
+	color: var(--eja-pf-ink-soft);
+	font-size: 13px;
+}
+
+.eja-pf-category-empty.eja-pf-show {
+	display: block;
+}
+
+.eja-pf-add-category-row {
+	display: flex;
+	gap: 8px;
+}
+
+.eja-pf-add-category-row input[type="text"] {
+	flex: 1;
+}
+
+.eja-pf-add-category-btn {
+	padding: 0 22px;
+	background: var(--eja-pf-coral-soft);
+	border: 1px solid var(--eja-pf-line);
+	border-radius: 8px;
+	color: var(--eja-pf-coral-dark);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.eja-pf-page .eja-pf-add-category-btn:hover {
+	background: var(--eja-pf-coral);
+	border-color: var(--eja-pf-coral);
+	color: var(--eja-pf-white);
+}
+
+/* --- Footer --- */
+/* flex-end, not space-between: the buttons are the only thing left in the footer
+   now that the explanatory note has gone. */
+.eja-pf-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	margin-top: 24px;
+	padding-top: 20px;
+	border-top: 1px solid var(--eja-pf-line);
+}
+
+.eja-pf-footer-buttons {
+	display: flex;
+	gap: 10px;
+}
+
+.eja-pf-publish,
+.eja-pf-preview-btn,
+.eja-pf-draft-btn {
+	padding: 14px 28px;
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+}
+
+/* Navy primary, matching the site's newsletter CTA button. */
+.eja-pf-publish {
+	background: var(--eja-pf-navy);
+	border: 1px solid var(--eja-pf-navy);
+	color: var(--eja-pf-white);
+}
+
+.eja-pf-page .eja-pf-publish:hover {
+	background: var(--eja-pf-coral);
+	border-color: var(--eja-pf-coral);
+}
+
+.eja-pf-page .eja-pf-publish:active {
+	transform: scale(.98);
+}
+
+.eja-pf-preview-btn,
+.eja-pf-draft-btn {
+	padding: 14px 22px;
+	background: transparent;
+	border: 1px solid var(--eja-pf-line);
+	color: var(--eja-pf-navy);
+}
+
+/* Save draft is the quietest of the three - it is the "not finished yet" option. */
+.eja-pf-draft-btn {
+	color: var(--eja-pf-ink-soft);
+}
+
+.eja-pf-page .eja-pf-draft-btn:hover {
+	background: var(--eja-pf-paper);
+	border-color: var(--eja-pf-ink-soft);
+	color: var(--eja-pf-navy);
+}
+
+.eja-pf-page .eja-pf-preview-btn:hover {
+	background: var(--eja-pf-coral-soft);
+	border-color: var(--eja-pf-coral);
+	color: var(--eja-pf-coral-dark);
+}
+
+/* Both buttons lock during a request so a double click cannot create two posts. */
+.eja-pf-publish[disabled],
+.eja-pf-preview-btn[disabled],
+.eja-pf-draft-btn[disabled] {
+	opacity: .55;
+	cursor: default;
+	transform: none;
+}
+
+/* --- Toast --- */
+.eja-pf-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 32px;
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 22px;
+	/* White rather than navy: the toast sits at the bottom of the viewport, where the
+	   site footer is also navy - a navy toast disappeared into it. The border and the
+	   deeper shadow keep it readable against a pale page too. */
+	background: #FFFFFF;
+	border: 1px solid #E3E6EF;
+	/* Colour-coded edge, matched to the dot: green when something saved, coral when
+	   it did not. */
+	border-left: 4px solid #3E9A5B;
+	border-radius: 8px;
+	box-shadow: 0 14px 36px rgba(30, 42, 68, .26);
+	color: #1E2A44;
+	font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+	font-size: 14px;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateX(-50%) translateY(20px);
+	transition: opacity .25s ease, transform .25s ease;
+}
+
+.eja-pf-toast.eja-pf-show {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateX(-50%) translateY(0);
+}
+
+.eja-pf-dot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	/* Darker than the old #7FBF8F, which was pitched for a navy background. */
+	background: #3E9A5B;
+	border-radius: 50%;
+}
+
+.eja-pf-toast.eja-pf-error-toast {
+	border-left-color: #EA6F66;
+}
+
+.eja-pf-toast.eja-pf-error-toast .eja-pf-dot {
+	background: #EA6F66;
+}
+
+.eja-pf-toast a {
+	color: #D65D54;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.eja-pf-toast a[hidden] {
+	display: none;
+}
+
+@media (max-width: 560px) {
+	.eja-pf-page {
+		padding: 44px 16px 100px;
+	}
+	.eja-pf-page form {
+		padding: 22px;
+	}
+	.eja-pf-page h1 {
+		font-size: 28px;
+	}
+	.eja-pf-footer {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.eja-pf-footer-buttons {
+		flex-direction: column;
+	}
+	.eja-pf-publish,
+	.eja-pf-preview-btn,
+	.eja-pf-draft-btn {
+		width: 100%;
+	}
+	.eja-pf-tabs { width:100%; }
+	.eja-pf-tab { flex:1; }
+	.eja-pf-library-header { align-items:stretch; flex-direction:column; }
+	.eja-pf-library-tools { grid-template-columns:1fr; }
+	.eja-pf-post-card { grid-template-columns:64px 1fr; gap:12px; }
+	.eja-pf-post-card > img, .eja-pf-post-placeholder { width:64px; height:64px; }
+	.eja-pf-post-actions { grid-column:1 / -1; justify-content:flex-end; }
+}
